@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>AJS Test</title>
+    <!-- Пробуем разные CDN -->
+    <script src="https://cdn.statically.io/gh/lokilaufer/ajs/main/dist/index.js"></script>
+    <!-- Альтернативный CDN -->
+    <script src="https://cdn.jsdelivr.net/gh/lokilaufer/ajs@main/dist/index.js" defer></script>
+</head>
+<body>
+<h1>AJS Library Test</h1>
+<div id="output" style="padding: 20px; border: 1px solid #ccc; margin: 20px;">
+    Testing library loading...
+</div>
+
+<script>
+    console.log('Test started...');
+    console.log('Window.ajs:', window.ajs);
+    console.log('Typeof ajs:', typeof ajs);
+
+    // Проверяем каждую секунду
+    let checks = 0;
+    const checkInterval = setInterval(() => {
+      checks++;
+      console.log(`Check #${checks}:`, typeof ajs);
+
+      if (typeof ajs !== 'undefined') {
+        clearInterval(checkInterval);
+        try {
+          const info = ajs.info();
+          document.getElementById('output').innerHTML =
+            '<h3 style="color: green;">✅ SUCCESS!</h3>' +
+            '<p>Library loaded successfully!</p>' +
+            '<p><strong>Name:</strong> ' + info.get('name') + '</p>' +
+            '<p><strong>Version:</strong> ' + info.get('version') + '</p>';
+          console.log('AJS Info:', info);
+        } catch (error) {
+          document.getElementById('output').innerHTML =
+            '<h3 style="color: orange;">⚠️ Partial Success</h3>' +
+            '<p>Library loaded but error calling info():</p>' +
+            '<p><strong>' + error.message + '</strong></p>';
+          console.error('Error calling ajs.info():', error);
+        }
+      }
+
+      // Если прошло 10 секунд и библиотека не загрузилась
+      if (checks >= 10) {
+        clearInterval(checkInterval);
+        document.getElementById('output').innerHTML =
+          '<h3 style="color: red;">❌ FAILED</h3>' +
+          '<p>Library not loaded after 10 seconds.</p>' +
+          '<p>Possible issues:</p>' +
+          '<ul>' +
+          '<li>Check GitHub: https://github.com/lokilaufer/ajs</li>' +
+          '<li>Check dist folder exists</li>' +
+          '<li>Check CDN URL is correct</li>' +
+          '</ul>';
+        console.error('AJS failed to load');
+      }
+    }, 1000);
+
+    // Также проверяем доступность файла
+    fetch('https://raw.githubusercontent.com/lokilaufer/ajs/main/dist/index.js')
+      .then(response => {
+        console.log('GitHub file status:', response.status, response.ok);
+        if (!response.ok) {
+          console.error('File not found on GitHub');
+        }
+        return response.text();
+      })
+      .then(text => {
+        console.log('File size:', text.length, 'characters');
+        console.log('First 100 chars:', text.substring(0, 100));
+      })
+      .catch(error => {
+        console.error('Fetch error:', error);
+      });
+</script>
+</body>
+</html>
